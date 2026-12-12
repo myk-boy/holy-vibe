@@ -11,8 +11,8 @@
    в селекторі й не підхопиться автовизначенням мови пристрою,
    але код для неї вже готовий на майбутнє. */
 const SUPPORTED_LANGUAGES = [
-  { code: 'uk', name: '🇺🇦 Українська', enabled: true  },
-  { code: 'uk.hom', name: '🇺🇦 Українська.Хоменко', enabled: false  },
+  { code: 'uk', name: '🇺🇦 Українська.Огієнко', enabled: true  },
+  { code: 'uk.hom', name: '🇺🇦 Українська.Хоменко', enabled: true  },
   { code: 'en', name: '🇬🇧 English',    enabled: true  },
   { code: 'de', name: '🇩🇪 Deutsch',    enabled: false  },
   { code: 'el', name: '🇬🇷 Ελληνικά',   enabled: false  },
@@ -85,6 +85,8 @@ const UK_DEFAULT = {
   toast_cat_restart: "📖 Ви переглянули всі вірші цієї категорії — починаємо спочатку",
   toast_copy_failed: "⚠️ Не вдалося скопіювати", toast_preparing_image: "🖼️ Готуємо картинку…",
   media_album: "Молитовна музика", search_empty: "Нічого не знайдено",
+  about_khomenko_name: "🇺🇦 Українська — переклад о. Івана Хоменка",
+  about_khomenko_desc: "Переклад о. Івана Хоменка та Біблійної комісії ЧСВВ. Правовласник: Василіянський Чин святого Йосафата. Уривки використовуються з дозволу правовласника.",
   about_media_name: "🎵 Музика та зображення",
   about_media_desc: "Музика: Harmony of Heaven, Jesse Quinn. Усі аудіотреки та зображення використано з платформи Pixabay відповідно до ліцензії Pixabay.",
   track1_name: "Молитва просочення — Jesse Quinn",
