@@ -47,43 +47,43 @@ const TRACKS = [
     src:  "audio/track3.mp3"
   },
   {
-    name: "Бог знає моє серце",
+    name: "Бог знає моє серце  - Harmony of Heaven",
     src:  "audio/01-boh-znaie-moie-sertse.mp3"
   },
   {
-    name: "Бог тримає мою душу",
+    name: "Бог тримає мою душу - Harmony of Heaven",
     src:  "audio/02-boh-trymaie-moiu-dushu.mp3"
   },
   {
-    name: "Бог шепоче моїй душі",
+    name: "Бог шепоче моїй душі - Harmony of Heaven",
     src:  "audio/03-boh-shepoche-moii-dushi.mp3"
   },
   {
-    name: "Бог у тиші",
+    name: "Бог у тиші - Harmony of Heaven",
     src:  "audio/04-boh-u-tyshi.mp3"
   },
   {
-    name: "Тиха молитва",
+    name: "Тиха молитва - Harmony of Heaven",
     src:  "audio/05-tykha-molytva.mp3"
   },
   {
-    name: "Бог бачить мої сльози",
+    name: "Бог бачить мої сльози - Harmony of Heaven",
     src:  "audio/06-boh-bachyt-moi-slozy.mp3"
   },
   {
-    name: "Під Твоїми крилами",
+    name: "Під Твоїми крилами - Harmony of Heaven",
     src:  "audio/07-pid-tvoimy-krylamy.mp3"
   },
   {
-    name: "Бог дає мені надію",
+    name: "Бог дає мені надію - Harmony of Heaven",
     src:  "audio/08-boh-daie-meni-nadiiu.mp3"
   },
   {
-    name: "Бог бачить шлях",
+    name: "Бог бачить шлях - Harmony of Heaven",
     src:  "audio/09-boh-bachyt-shliakh.mp3"
   },
   {
-    name: "Підношу своє серце",
+    name: "Підношу своє серце - Harmony of Heaven",
     src:  "audio/10-pidnoshu-svoie-sertse.mp3"
   },
 ];
