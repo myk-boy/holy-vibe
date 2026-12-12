@@ -85,6 +85,8 @@ const UK_DEFAULT = {
   toast_cat_restart: "📖 Ви переглянули всі вірші цієї категорії — починаємо спочатку",
   toast_copy_failed: "⚠️ Не вдалося скопіювати", toast_preparing_image: "🖼️ Готуємо картинку…",
   media_album: "Молитовна музика", search_empty: "Нічого не знайдено",
+  about_media_name: "🎵 Музика та зображення",
+  about_media_desc: "Музика: Harmony of Heaven, Jesse Quinn. Усі аудіотреки та зображення використано з платформи Pixabay відповідно до ліцензії Pixabay.",
   track1_name: "Молитва просочення — Jesse Quinn",
   track2_name: "Спокійне піаніно для поклоніння — Jesse Quinn",
   track3_name: "Мирне просочення (цикл) — Jesse Quinn",
