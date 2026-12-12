@@ -36,18 +36,55 @@ const VERSES = [];
 const TRACKS = [
   {
     name: "Soaking Prayer — Jesse Quinn",
-    src:  "audio/track1.mp3",
-    license: "Jesse Quinn Media — used with permission"
+    src:  "audio/track1.mp3"
   },
   {
     name: "Calm Worship Piano — Jesse Quinn",
-    src:  "audio/track2.mp3",
-    license: "Jesse Quinn Media — used with permission"
+    src:  "audio/track2.mp3"
   },
   {
     name: "Peaceful Soaking Loop — Jesse Quinn",
-    src:  "audio/track3.mp3",
-    license: "Jesse Quinn Media — used with permission"
+    src:  "audio/track3.mp3"
+  },
+  {
+    name: "Бог знає моє серце",
+    src:  "audio/01-boh-znaie-moie-sertse.mp3"
+  },
+  {
+    name: "Бог тримає мою душу",
+    src:  "audio/02-boh-trymaie-moiu-dushu.mp3"
+  },
+  {
+    name: "Бог шепоче моїй душі",
+    src:  "audio/03-boh-shepoche-moii-dushi.mp3"
+  },
+  {
+    name: "Бог у тиші",
+    src:  "audio/04-boh-u-tyshi.mp3"
+  },
+  {
+    name: "Тиха молитва",
+    src:  "audio/05-tykha-molytva.mp3"
+  },
+  {
+    name: "Бог бачить мої сльози",
+    src:  "audio/06-boh-bachyt-moi-slozy.mp3"
+  },
+  {
+    name: "Під Твоїми крилами",
+    src:  "audio/07-pid-tvoimy-krylamy.mp3"
+  },
+  {
+    name: "Бог дає мені надію",
+    src:  "audio/08-boh-daie-meni-nadiiu.mp3"
+  },
+  {
+    name: "Бог бачить шлях",
+    src:  "audio/09-boh-bachyt-shliakh.mp3"
+  },
+  {
+    name: "Підношу своє серце",
+    src:  "audio/10-pidnoshu-svoie-sertse.mp3"
   },
 ];
 
@@ -842,7 +879,6 @@ function buildTrackList() {
       <div class="track-play-btn" id="ico${i}">▶</div>
       <div class="track-info">
         <div class="track-name" id="tname${i}">${trackName(i)}</div>
-        <div class="track-license">${trackLicense(i)}</div>
       </div>
     </div>`).join('');
 
