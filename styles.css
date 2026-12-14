@@ -466,6 +466,65 @@ body.skin-glass .verse-card {
   animation: glassGlow 4s ease-in-out infinite;
 }
 
+/* ─────────────────────────────────────
+   СКІН: ЗОЛОТЕ СЯЙВО (поверх скляного стилю)
+   Клас .skin-gold на <body>. Щоб прибрати — видали цей блок.
+───────────────────────────────────── */
+/* теплий золотий шар поверх фото */
+body.skin-gold #bg::before {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 90% 55% at 80% 18%, rgba(255,176,64,.34), transparent 70%),
+    radial-gradient(ellipse 100% 40% at 50% 100%, rgba(255,140,40,.24), transparent 70%),
+    linear-gradient(to bottom, rgba(120,70,10,.22), rgba(20,10,0,.55));
+}
+body.skin-glass.skin-gold .verse-card {
+  position: relative;
+  animation: none;
+  border-color: transparent;
+  background:
+    /* відблиски на кутах */
+    radial-gradient(circle at 0 0, rgba(255,226,160,.38), transparent 90px),
+    radial-gradient(circle at 100% 100%, rgba(255,190,90,.30), transparent 110px),
+    /* діагональний відблиск */
+    linear-gradient(118deg, transparent 14%, rgba(255,240,210,.11) 15%, rgba(255,240,210,.04) 33%, transparent 34%),
+    rgba(22,16,18,.52);
+  box-shadow:
+    0 0 14px rgba(255,190,90,.45),
+    0 0 46px rgba(255,160,60,.25),
+    inset 0 0 28px rgba(255,205,130,.14),
+    0 8px 48px rgba(0,0,0,.5);
+}
+/* яскрава золота кромка */
+body.skin-glass.skin-gold .verse-card::before {
+  content: '';
+  position: absolute; inset: -1px;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(135deg, #fff4d2 0%, #e6a94a 18%, rgba(201,140,60,.45) 45%,
+              rgba(201,140,60,.45) 60%, #f0b556 82%, #fff0c4 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* розділювач із хрестиком */
+body.skin-glass.skin-gold .verse-ref:not(:empty)::before {
+  content: '';
+  display: block;
+  width: 220px; max-width: 70vw; height: 26px;
+  margin: 0 auto 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='26'%3E%3Cpath d='M0 12h92M128 12h92' stroke='%23e8b85c' stroke-width='1'/%3E%3Cpath d='M110 1v24M103 8h14' stroke='%23ffd27a' stroke-width='2.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 5px rgba(255,190,80,.8));
+}
+body.skin-glass.skin-gold .verse-ref { color: #f3dcae; }
+/* яскравіший підпис */
+body.skin-glass.skin-gold .verse-card::after {
+  color: #f0c875;
+  font-size: 11px;
+  text-shadow: 0 0 10px rgba(255,180,70,.7);
+}
+
 .verse-text {
   font-size: clamp(20px, 5.5vw, 28px);
   line-height: 1.75;

@@ -194,6 +194,7 @@ const S = {
   playMode: 'single',
   shuffle:  false,
   glass:    true,     // скляний скін картки вірша (за замовчуванням увімкнено)
+  gold:     false,    // ефект «Золоте сяйво» (поверх скляного стилю)
   // notifs: реалізується в наступному релізі
 };
 
@@ -273,6 +274,7 @@ function saveSettings() {
     playMode: S.playMode,
     shuffle:  S.shuffle,
     glass:    S.glass,
+    gold:     S.gold,
     bgUrl:    bgEl.style.backgroundImage.replace(/url\(['"]?|['"]?\)/g, '') || '',
   }));
 }
@@ -292,6 +294,7 @@ function loadSettings() {
     S.playMode = s.playMode ?? S.playMode;
     S.shuffle  = s.shuffle  ?? S.shuffle;
     S.glass    = s.glass    ?? S.glass;
+    S.gold     = s.gold     ?? S.gold;
 
     // Відновлюємо фон (якщо autoBg вимкнено але був вручну вибраний фон)
     if (!S.autoBg && s.bgUrl) {
@@ -1087,15 +1090,26 @@ mkToggle('tglAnim','anim');
 
 function applyGlass() {
   document.body.classList.toggle('skin-glass', S.glass);
+  document.body.classList.toggle('skin-gold', S.gold);
   updateVerseScroll(true); // відступи картки змінились
 }
 
 $('tglGlass').addEventListener('click', function() {
   S.glass = !S.glass;
   this.classList.toggle('on', S.glass);
+  if (!S.glass) { S.gold = false; $('tglGold').classList.remove('on'); } // сяйво живе лише на склі
   applyGlass();
   saveSettings();
   showToast(t(S.glass ? 'toast_glass_on' : 'toast_glass_off'));
+});
+
+$('tglGold').addEventListener('click', function() {
+  S.gold = !S.gold;
+  if (S.gold) { S.glass = true; $('tglGlass').classList.add('on'); }
+  this.classList.toggle('on', S.gold);
+  applyGlass();
+  saveSettings();
+  showToast(t(S.gold ? 'toast_gold_on' : 'toast_gold_off'));
 });
 
 $('tglAutoBg').addEventListener('click', function() {
@@ -1335,6 +1349,7 @@ $('tglShadow').classList.toggle('on', S.shadow);
 $('tglAnim').classList.toggle('on', S.anim);
 $('tglAutoBg').classList.toggle('on', S.autoBg);
 $('tglGlass').classList.toggle('on', S.glass);
+$('tglGold').classList.toggle('on', S.gold);
 applyGlass();
 
 // Відновлюємо value слайдерів зі збереженого стану (інакше HTML дефолт "50" перезапише)
@@ -1570,12 +1585,51 @@ function drawGlassPanel(ctx, mainCanvas, x, y, w, h, r) {
     }
   }
 
+  if (S.gold) { drawGoldPanel(ctx, x, y, w, h, r); return; }
+
   ctx.save();
   roundedRectPath(ctx, x, y, w, h, r);
   ctx.fillStyle = 'rgba(15,20,40,.55)';
   ctx.fill();
   ctx.lineWidth = 2;
   ctx.strokeStyle = 'rgba(201,168,76,.3)';
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Скляна панель у стилі «Золоте сяйво»: відблиски та світна кромка
+function drawGoldPanel(ctx, x, y, w, h, r) {
+  ctx.save();
+  roundedRectPath(ctx, x, y, w, h, r);
+  ctx.fillStyle = 'rgba(22,16,18,.52)';
+  ctx.fill();
+  ctx.clip();
+  [[x, y, 260], [x + w, y + h, 300]].forEach(([cx, cy, rad]) => {
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+    g.addColorStop(0, 'rgba(255,210,130,.34)');
+    g.addColorStop(1, 'rgba(255,210,130,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, h);
+  });
+  ctx.fillStyle = 'rgba(255,240,210,.07)'; // діагональний відблиск
+  ctx.beginPath();
+  ctx.moveTo(x + w * .18, y); ctx.lineTo(x + w * .42, y);
+  ctx.lineTo(x, y + h * .5);  ctx.lineTo(x, y + h * .22);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  const edge = ctx.createLinearGradient(x, y, x + w, y + h);
+  edge.addColorStop(0,  '#fff4d2');
+  edge.addColorStop(.2, '#e6a94a');
+  edge.addColorStop(.5, 'rgba(201,140,60,.45)');
+  edge.addColorStop(.8, '#f0b556');
+  edge.addColorStop(1,  '#fff0c4');
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 4;
+  ctx.shadowColor = 'rgba(255,180,70,.85)';
+  ctx.shadowBlur = 34;
+  roundedRectPath(ctx, x, y, w, h, r);
   ctx.stroke();
   ctx.restore();
 }
@@ -1669,6 +1723,14 @@ async function buildShareCanvas(v) {
   ctx.fillStyle = overlay;
   ctx.fillRect(0, 0, SHARE_W, SHARE_H);
 
+  if (S.gold) { // теплий золотий шар поверх фону
+    const warm = ctx.createRadialGradient(SHARE_W * .8, SHARE_H * .18, 0, SHARE_W * .8, SHARE_H * .18, SHARE_W);
+    warm.addColorStop(0, 'rgba(255,176,64,.34)');
+    warm.addColorStop(1, 'rgba(255,140,40,.10)');
+    ctx.fillStyle = warm;
+    ctx.fillRect(0, 0, SHARE_W, SHARE_H);
+  }
+
   // ── Декоративна риска зверху ────────────────────────
   ctx.strokeStyle = 'rgba(201,168,76,.7)';
   ctx.lineWidth = 2;
@@ -1696,7 +1758,7 @@ async function buildShareCanvas(v) {
     const panelPadX = 70;
     const panelW = Math.min(SHARE_W - 80, maxLineW + panelPadX * 2);
     const panelTop = textCenterY - usedH / 2 - 80;
-    const panelBottom = textCenterY + usedH / 2 + 70 + 60;
+    const panelBottom = textCenterY + usedH / 2 + 70 + 60 + (S.gold ? 40 : 0);
     drawGlassPanel(ctx, canvas, SHARE_W / 2 - panelW / 2, panelTop, panelW, panelBottom - panelTop, 44);
   }
 
@@ -1715,7 +1777,23 @@ async function buildShareCanvas(v) {
   // ── Посилання на вірш ────────────────────────────────
   ctx.font = '600 30px "Nunito"';
   ctx.fillStyle = 'rgba(232,208,138,.95)';
-  ctx.fillText(v.ref.toUpperCase(), SHARE_W / 2, textCenterY + usedH / 2 + 70);
+  if (S.gold) { // розділювач із хрестиком
+    const cx = SHARE_W / 2, cy = textCenterY + usedH / 2 + 40;
+    ctx.save();
+    ctx.strokeStyle = '#ffd27a';
+    ctx.shadowColor = 'rgba(255,190,80,.8)';
+    ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.lineWidth = 2;
+    ctx.moveTo(cx - 200, cy); ctx.lineTo(cx - 34, cy);
+    ctx.moveTo(cx + 34, cy);  ctx.lineTo(cx + 200, cy);
+    ctx.stroke();
+    ctx.beginPath(); ctx.lineWidth = 5;
+    ctx.moveTo(cx, cy - 22);      ctx.lineTo(cx, cy + 26);
+    ctx.moveTo(cx - 14, cy - 8);  ctx.lineTo(cx + 14, cy - 8);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.fillText(v.ref.toUpperCase(), SHARE_W / 2, textCenterY + usedH / 2 + (S.gold ? 110 : 70));
 
   // ── Нижня риска + логотип ────────────────────────────
   ctx.strokeStyle = 'rgba(201,168,76,.5)';
@@ -1726,7 +1804,7 @@ async function buildShareCanvas(v) {
   ctx.stroke();
 
   ctx.font = '500 40px "Cinzel"';
-  ctx.fillStyle = 'rgba(232,208,138,.9)';
+  ctx.fillStyle = S.gold ? '#ffd27a' : 'rgba(232,208,138,.9)';
   ctx.textAlign = 'center';
   // Невеликий трекінг літер вручну (Canvas не підтримує letter-spacing напряму)
   const logo = 'HOLY VIBE';
