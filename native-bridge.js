@@ -188,11 +188,6 @@
   //     console.warn('requestPermissions error', e);
   //   });
   // }
-    })
-    .catch(function (e) {
-      console.warn('requestPermissions error', e);
-    });
-}
 
   document.addEventListener('click', function (e) {
     var link = e.target.closest && e.target.closest('a[href]');
