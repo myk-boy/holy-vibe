@@ -474,8 +474,9 @@ body.skin-glass .verse-card {
 body.skin-gold #bg::before {
   opacity: 1;
   background:
-    radial-gradient(ellipse 90% 55% at 80% 18%, rgba(255,176,64,.34), transparent 70%),
-    radial-gradient(ellipse 100% 40% at 50% 100%, rgba(255,140,40,.24), transparent 70%),
+    radial-gradient(ellipse 90% 55% at 80% 18%, rgba(255,176,64,.46), transparent 70%),
+    radial-gradient(ellipse 100% 40% at 50% 100%, rgba(255,140,40,.34), transparent 70%),
+    radial-gradient(ellipse 60% 35% at 12% 62%, rgba(255,200,110,.14), transparent 70%),
     linear-gradient(to bottom, rgba(120,70,10,.22), rgba(20,10,0,.55));
 }
 body.skin-glass.skin-gold .verse-card {
@@ -484,15 +485,16 @@ body.skin-glass.skin-gold .verse-card {
   border-color: transparent;
   background:
     /* відблиски на кутах */
-    radial-gradient(circle at 0 0, rgba(255,226,160,.38), transparent 90px),
-    radial-gradient(circle at 100% 100%, rgba(255,190,90,.30), transparent 110px),
+    radial-gradient(circle at 0 0, rgba(255,226,160,.50), transparent 100px),
+    radial-gradient(circle at 100% 100%, rgba(255,190,90,.42), transparent 120px),
     /* діагональний відблиск */
-    linear-gradient(118deg, transparent 14%, rgba(255,240,210,.11) 15%, rgba(255,240,210,.04) 33%, transparent 34%),
+    linear-gradient(118deg, transparent 14%, rgba(255,240,210,.15) 15%, rgba(255,240,210,.05) 33%, transparent 34%),
     rgba(22,16,18,.52);
   box-shadow:
-    0 0 14px rgba(255,190,90,.45),
-    0 0 46px rgba(255,160,60,.25),
-    inset 0 0 28px rgba(255,205,130,.14),
+    0 0 18px rgba(255,190,90,.62),
+    0 0 60px rgba(255,160,60,.36),
+    0 0 110px rgba(255,140,40,.16),
+    inset 0 0 34px rgba(255,205,130,.20),
     0 8px 48px rgba(0,0,0,.5);
 }
 /* яскрава золота кромка */
@@ -500,13 +502,23 @@ body.skin-glass.skin-gold .verse-card::before {
   content: '';
   position: absolute; inset: -1px;
   border-radius: inherit;
-  padding: 2px;
+  padding: 2.5px;
   background: linear-gradient(135deg, #fff4d2 0%, #e6a94a 18%, rgba(201,140,60,.45) 45%,
               rgba(201,140,60,.45) 60%, #f0b556 82%, #fff0c4 100%);
+  background-size: 240% 240%;
+  animation: goldRim 7s ease-in-out infinite alternate;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
+}
+/* повільне «переливання» світла по золотій кромці (щоб вимкнути — видали рядок animation вище) */
+@keyframes goldRim {
+  0%   { background-position: 0% 0%; }
+  100% { background-position: 100% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.skin-glass.skin-gold .verse-card::before { animation: none; }
 }
 /* розділювач із хрестиком */
 body.skin-glass.skin-gold .verse-ref:not(:empty)::before {
@@ -522,7 +534,21 @@ body.skin-glass.skin-gold .verse-ref { color: #f3dcae; }
 body.skin-glass.skin-gold .verse-card::after {
   color: #f0c875;
   font-size: 11px;
-  text-shadow: 0 0 10px rgba(255,180,70,.7);
+  text-shadow: 0 0 12px rgba(255,180,70,.9);
+}
+
+/* ─────────────────────────────────────
+   СНІГ — полотно #snowCanvas (малює app.js, розділ «СНІГ»).
+   z-index 2: над екранами (#app = 1), під шторкою/тостами (100+).
+   Щоб прибрати ефект назавжди — видали цей блок, рядок
+   <canvas id="snowCanvas"> в index.html і розділ «СНІГ» в app.js.
+───────────────────────────────────── */
+#snowCanvas {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  display: none;
 }
 
 .verse-text {

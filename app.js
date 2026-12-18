@@ -195,6 +195,7 @@ const S = {
   shuffle:  false,
   glass:    true,     // скляний скін картки вірша (за замовчуванням увімкнено)
   gold:     false,    // ефект «Золоте сяйво» (поверх скляного стилю)
+  snow:     false,    // ефект «Сніг» (окремий перемикач, не залежить від скла)
   // notifs: реалізується в наступному релізі
 };
 
@@ -275,6 +276,7 @@ function saveSettings() {
     shuffle:  S.shuffle,
     glass:    S.glass,
     gold:     S.gold,
+    snow:     S.snow,
     bgUrl:    bgEl.style.backgroundImage.replace(/url\(['"]?|['"]?\)/g, '') || '',
   }));
 }
@@ -295,6 +297,7 @@ function loadSettings() {
     S.shuffle  = s.shuffle  ?? S.shuffle;
     S.glass    = s.glass    ?? S.glass;
     S.gold     = s.gold     ?? S.gold;
+    S.snow     = s.snow     ?? S.snow;
 
     // Відновлюємо фон (якщо autoBg вимкнено але був вручну вибраний фон)
     if (!S.autoBg && s.bgUrl) {
@@ -1112,6 +1115,93 @@ $('tglGold').addEventListener('click', function() {
   showToast(t(S.gold ? 'toast_gold_on' : 'toast_gold_off'));
 });
 
+
+/* ─────────────────────────────────────
+   СНІГ (перемикач «❄️ Сніг» у налаштуваннях)
+   Легке полотно #snowCanvas поверх екранів, без перехоплення дотиків.
+   Працює лише коли S.snow увімкнено і додаток видимий; на паузі
+   (згорнуто / вимкнено) анімація зупиняється — батарею не їсть.
+───────────────────────────────────── */
+var snowState = { raf: 0, last: 0, flakes: [], w: 0, h: 0, dpr: 1, ctx: null, running: false };
+
+function snowMake(randomY) {
+  const r = 0.8 + Math.random() * 2.4;              // радіус 0.8–3.2 px
+  return {
+    x: Math.random() * snowState.w,
+    y: randomY ? Math.random() * snowState.h : -10 - Math.random() * 40,
+    r: r,
+    vy: 18 + r * 11 + Math.random() * 14,           // більші — падають швидше (ближче до глядача)
+    amp: 8 + Math.random() * 22,                    // розмах погойдування
+    freq: 0.4 + Math.random() * 0.8,
+    ph: Math.random() * Math.PI * 2,
+    a: 0.35 + Math.random() * 0.5
+  };
+}
+
+function snowResize() {
+  const cv = $('snowCanvas'); if (!cv) return;
+  snowState.dpr = Math.min(window.devicePixelRatio || 1, 1.5);   // не палимо GPU на 3x екранах
+  snowState.w = window.innerWidth;
+  snowState.h = window.innerHeight;
+  cv.width  = Math.round(snowState.w * snowState.dpr);
+  cv.height = Math.round(snowState.h * snowState.dpr);
+  snowState.ctx = cv.getContext('2d');
+  const n = Math.max(35, Math.min(90, Math.round(snowState.w * snowState.h / 14000)));
+  while (snowState.flakes.length < n) snowState.flakes.push(snowMake(true));
+  snowState.flakes.length = n;
+}
+
+function snowFrame(ts) {
+  if (!snowState.running) return;
+  const dt = Math.min((ts - (snowState.last || ts)) / 1000, 0.05);
+  snowState.last = ts;
+  const c = snowState.ctx, d = snowState.dpr;
+  c.setTransform(d, 0, 0, d, 0, 0);
+  c.clearRect(0, 0, snowState.w, snowState.h);
+  for (const f of snowState.flakes) {
+    f.y += f.vy * dt;
+    f.ph += f.freq * dt;
+    const x = f.x + Math.sin(f.ph) * f.amp;
+    if (f.y > snowState.h + 10) { Object.assign(f, snowMake(false)); continue; }
+    if (f.r > 2.2) {                                 // м'яке гало для великих сніжинок
+      c.fillStyle = 'rgba(255,255,255,' + (f.a * 0.18).toFixed(3) + ')';
+      c.beginPath(); c.arc(x, f.y, f.r * 2, 0, 6.2832); c.fill();
+    }
+    c.fillStyle = 'rgba(255,255,255,' + f.a.toFixed(3) + ')';
+    c.beginPath(); c.arc(x, f.y, f.r, 0, 6.2832); c.fill();
+  }
+  snowState.raf = requestAnimationFrame(snowFrame);
+}
+
+// Вмикає/вимикає анімацію згідно зі станом S.snow і видимістю додатку
+function updateSnow() {
+  const cv = $('snowCanvas'); if (!cv) return;
+  const want = !!S.snow && !document.hidden;
+  if (want && !snowState.running) {
+    cv.style.display = 'block';
+    snowResize();
+    snowState.running = true;
+    snowState.last = 0;
+    snowState.raf = requestAnimationFrame(snowFrame);
+  } else if (!want && snowState.running) {
+    snowState.running = false;
+    cancelAnimationFrame(snowState.raf);
+    if (snowState.ctx) snowState.ctx.clearRect(0, 0, cv.width, cv.height);
+  }
+  if (!S.snow) cv.style.display = 'none';
+}
+
+window.addEventListener('resize', () => { if (snowState.running) snowResize(); });
+document.addEventListener('visibilitychange', updateSnow);
+
+$('tglSnow').addEventListener('click', function() {
+  S.snow = !S.snow;
+  this.classList.toggle('on', S.snow);
+  updateSnow();
+  saveSettings();
+  showToast(t(S.snow ? 'toast_snow_on' : 'toast_snow_off'));
+});
+
 $('tglAutoBg').addEventListener('click', function() {
   S.autoBg = !S.autoBg;
   this.classList.toggle('on', S.autoBg);
@@ -1350,7 +1440,9 @@ $('tglAnim').classList.toggle('on', S.anim);
 $('tglAutoBg').classList.toggle('on', S.autoBg);
 $('tglGlass').classList.toggle('on', S.glass);
 $('tglGold').classList.toggle('on', S.gold);
+$('tglSnow').classList.toggle('on', S.snow);
 applyGlass();
+updateSnow();
 
 // Відновлюємо value слайдерів зі збереженого стану (інакше HTML дефолт "50" перезапише)
 fs.value = S.size;
@@ -1606,7 +1698,7 @@ function drawGoldPanel(ctx, x, y, w, h, r) {
   ctx.clip();
   [[x, y, 260], [x + w, y + h, 300]].forEach(([cx, cy, rad]) => {
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
-    g.addColorStop(0, 'rgba(255,210,130,.34)');
+    g.addColorStop(0, 'rgba(255,210,130,.46)');
     g.addColorStop(1, 'rgba(255,210,130,0)');
     ctx.fillStyle = g;
     ctx.fillRect(x, y, w, h);
@@ -1628,7 +1720,7 @@ function drawGoldPanel(ctx, x, y, w, h, r) {
   ctx.strokeStyle = edge;
   ctx.lineWidth = 4;
   ctx.shadowColor = 'rgba(255,180,70,.85)';
-  ctx.shadowBlur = 34;
+  ctx.shadowBlur = 44;
   roundedRectPath(ctx, x, y, w, h, r);
   ctx.stroke();
   ctx.restore();
@@ -1725,8 +1817,8 @@ async function buildShareCanvas(v) {
 
   if (S.gold) { // теплий золотий шар поверх фону
     const warm = ctx.createRadialGradient(SHARE_W * .8, SHARE_H * .18, 0, SHARE_W * .8, SHARE_H * .18, SHARE_W);
-    warm.addColorStop(0, 'rgba(255,176,64,.34)');
-    warm.addColorStop(1, 'rgba(255,140,40,.10)');
+    warm.addColorStop(0, 'rgba(255,176,64,.46)');
+    warm.addColorStop(1, 'rgba(255,140,40,.14)');
     ctx.fillStyle = warm;
     ctx.fillRect(0, 0, SHARE_W, SHARE_H);
   }

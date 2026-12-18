@@ -36,7 +36,7 @@ const UK_DEFAULT = {
   favs_empty: "Ще немає улюблених.\nДвічі торкніться вірша, щоб додати.",
   sheet_title: "Цей вірш", btn_explain: "Пояснити цей вірш", btn_share: "Поділитися",
   ai_ref: "✦ Духовне тлумачення",
-  menu_logo: "Holy Vibe", menu_tagline: "Просочення Живим Словом Божим",
+  menu_logo: "СЛОВО", menu_tagline: "Просочення Живим Словом",
   about_title: "Про переклади",
   music_title: "🎵 Молитовна музика (CC)",
   settings_title: "Оформлення", settings_font: "Шрифт",
@@ -75,7 +75,7 @@ const UK_DEFAULT = {
   notif_body: "Зупинись на хвилину, прочитай вірш і помолися від серця. 🙏",
 
   // ── Додано: ключі, яких бракувало (раніше світилась англійська/українська) ──
-  toggle_glass: "✦ Скляний стиль", toggle_gold: "✨ Золоте сяйво", btn_copy_text: "Скопіювати текст",
+  toggle_glass: "✦ Скляний стиль", toggle_gold: "✨ Золоте сяйво", toggle_snow: "❄️ Сніг", btn_copy_text: "Скопіювати текст",
   title_search: "Пошук", search_placeholder: "Пошук за словом чи посиланням…",
   share_img_hint: "Затримайте картинку пальцем, щоб зберегти або переслати",
   about_bsb_desc: "Публічне надбання (Public Domain), офіційний текстовий модуль. Використовується без обмежень.",
@@ -83,6 +83,7 @@ const UK_DEFAULT = {
   about_uk_desc: "Використовується з дозволу правовласника.",
   toast_glass_on: "✦ Скляний стиль увімкнено", toast_glass_off: "✦ Скляний стиль вимкнено",
   toast_gold_on: "✨ Золоте сяйво увімкнено", toast_gold_off: "✨ Золоте сяйво вимкнено",
+  toast_snow_on: "❄️ Сніг увімкнено", toast_snow_off: "❄️ Сніг вимкнено",
   toast_cat_restart: "📖 Ви переглянули всі вірші цієї категорії — починаємо спочатку",
   toast_copy_failed: "⚠️ Не вдалося скопіювати", toast_preparing_image: "🖼️ Готуємо картинку…",
   media_album: "Молитовна музика", search_empty: "Нічого не знайдено",
