@@ -195,7 +195,7 @@ const S = {
   shuffle:  false,
   glass:    true,     // скляний скін картки вірша (за замовчуванням увімкнено)
   gold:     false,    // ефект «Золоте сяйво» (поверх скляного стилю)
-  snow:     false,    // ефект «Сніг» (окремий перемикач, не залежить від скла)
+  snow:     true,     // ефект «Сніг»: за замовчуванням УВІМКНЕНО (користувач може вимкнути — вибір зберігається)
   // notifs: реалізується в наступному релізі
 };
 
@@ -1425,6 +1425,69 @@ $('btnAlarmSave').addEventListener('click', () => {
   showToast(t('toast_saved'));
 });
 
+
+/* ─────────────────────────────────────
+   ЩО НОВОГО — разова плашка зверху екрана
+   Показується ОДИН раз для кожного id (запам'ятовується в localStorage).
+   Щоб анонсувати наступну новинку — зміни WHATS_NEW (id + ключі
+   тексту в i18n.js). Нові користувачі її не бачать (вони ще не знали
+   «як було раніше») — їм id просто позначається як побачений.
+───────────────────────────────────── */
+const WHATS_NEW = {
+  id:       'snow-2026-12',        // змінюй при кожній новій новинці
+  titleKey: 'news_snow_title',
+  bodyKey:  'news_snow_body',
+  screen:   'screenSettings',      // куди веде дотик по плашці
+  focusId:  'tglSnow',             // що підсвітити/прокрутити там (необов'язково)
+  ms:       9000                   // скільки секунд висить на екрані
+};
+const NEWS_KEY = 'hv_news_seen';
+// Чи користувався додатком раніше — рахуємо ДО першого збереження позиції/налаштувань
+const hvReturningUser = !!(localStorage.getItem('hv_pos') || localStorage.getItem('hv_settings'));
+let newsTimer;
+
+function hideNews() {
+  clearTimeout(newsTimer);
+  $('newsBanner').classList.remove('show');
+}
+
+function maybeShowNews(tries) {
+  tries = tries || 0;
+  let seen = '';
+  try { seen = localStorage.getItem(NEWS_KEY) || ''; } catch {}
+  if (seen === WHATS_NEW.id) return;
+
+  if (!hvReturningUser) {   // перший запуск у житті — просто позначаємо
+    try { localStorage.setItem(NEWS_KEY, WHATS_NEW.id); } catch {}
+    return;
+  }
+  // чекаємо, поки зникне стартовий екран (splash), але не вічно
+  if ($('splashScreen') && tries < 30) { setTimeout(() => maybeShowNews(tries + 1), 500); return; }
+
+  const banner = $('newsBanner');
+  $('newsTitle').textContent = t(WHATS_NEW.titleKey);
+  $('newsBody').textContent  = t(WHATS_NEW.bodyKey);
+  $('newsClose').setAttribute('aria-label', t('news_close'));
+  banner.style.setProperty('--news-ms', WHATS_NEW.ms + 'ms');
+
+  try { localStorage.setItem(NEWS_KEY, WHATS_NEW.id); } catch {}   // «разова» — позначаємо в момент показу
+  setTimeout(() => {
+    banner.classList.remove('show'); void banner.offsetWidth;      // перезапуск смужки-таймера
+    banner.classList.add('show');
+    clearTimeout(newsTimer);
+    newsTimer = setTimeout(hideNews, WHATS_NEW.ms);
+  }, 600);
+}
+
+$('newsClose').addEventListener('click', e => { e.stopPropagation(); hideNews(); });
+$('newsBanner').addEventListener('click', () => {
+  hideNews();
+  if (WHATS_NEW.screen) goScreen(WHATS_NEW.screen);
+  if (WHATS_NEW.focusId) setTimeout(() => {
+    $(WHATS_NEW.focusId)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, 200);
+});
+
 /* ─────────────────────────────────────
    14. INIT
 ───────────────────────────────────── */
@@ -1452,6 +1515,7 @@ setSliderBg(fs, S.size);
 setSliderBg(is, S.iconSize);
 fetchVerses();
 buildTrackList();
+maybeShowNews();      // разова плашка «Що нового» (див. розділ ЩО НОВОГО)
 resumeMusicOnStart(); // якщо при виході грала музика — вмикаємо знову
 fetchBackgrounds(); // завантажує backgrounds.json і будує грід фонів
 
