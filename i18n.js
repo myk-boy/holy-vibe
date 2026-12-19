@@ -36,7 +36,7 @@ const UK_DEFAULT = {
   favs_empty: "Ще немає улюблених.\nДвічі торкніться вірша, щоб додати.",
   sheet_title: "Цей вірш", btn_explain: "Пояснити цей вірш", btn_share: "Поділитися",
   ai_ref: "✦ Духовне тлумачення",
-  menu_logo: "СЛОВО", menu_tagline: "Просочення Живим Словом",
+  menu_logo: "Holy Vibe", menu_tagline: "Просочення Живим Словом Божим",
   about_title: "Про переклади",
   music_title: "🎵 Молитовна музика (CC)",
   settings_title: "Оформлення", settings_font: "Шрифт",
