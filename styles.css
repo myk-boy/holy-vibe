@@ -538,6 +538,46 @@ body.skin-glass.skin-gold .verse-card::after {
 }
 
 /* ─────────────────────────────────────
+   ПОВІДОМЛЕННЯ «ЩО НОВОГО» (разова плашка зверху)
+   z-index 150: над екранами і снігом, під тостами (200).
+───────────────────────────────────── */
+#newsBanner {
+  position: fixed;
+  top: calc(var(--safe-t) + 10px);
+  left: 50%;
+  width: calc(100% - 24px); max-width: 460px;
+  transform: translateX(-50%) translateY(-140%);
+  opacity: 0; pointer-events: none;
+  z-index: 150;
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 12px 14px 16px;
+  background: rgba(10, 14, 26, .94);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(201, 168, 76, .45);
+  border-radius: 18px;
+  box-shadow: 0 0 24px rgba(201, 168, 76, .22), 0 8px 32px rgba(0, 0, 0, .5);
+  overflow: hidden; cursor: pointer;
+  transition: transform .45s cubic-bezier(.2, .9, .3, 1), opacity .35s;
+}
+#newsBanner.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+.news-text { flex: 1; min-width: 0; }
+.news-title { font-family: var(--font-ui); font-size: 14px; font-weight: 700; color: var(--clr-gold-lt); margin-bottom: 3px; }
+.news-body  { font-family: var(--font-ui); font-size: 12.5px; line-height: 1.4; color: rgba(240, 232, 213, .85); }
+.news-close {
+  flex-shrink: 0; width: 28px; height: 28px; margin: -4px -2px 0 0;
+  background: none; border: none; color: rgba(240, 232, 213, .6);
+  font-size: 15px; cursor: pointer; border-radius: 50%;
+}
+/* тонка смужка-таймер внизу: показує, скільки лишилось до зникнення */
+#newsBanner::after {
+  content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%;
+  background: linear-gradient(to right, var(--clr-gold), var(--clr-gold-lt));
+  transform-origin: left; transform: scaleX(1);
+}
+#newsBanner.show::after { animation: newsTimer var(--news-ms, 9000ms) linear forwards; }
+@keyframes newsTimer { to { transform: scaleX(0); } }
+
+/* ─────────────────────────────────────
    СНІГ — полотно #snowCanvas (малює app.js, розділ «СНІГ»).
    z-index 2: над екранами (#app = 1), під шторкою/тостами (100+).
    Щоб прибрати ефект назавжди — видали цей блок, рядок

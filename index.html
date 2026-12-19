@@ -472,6 +472,15 @@
   </div>
 
   <div id="toast"></div>
+
+  <!-- Разове повідомлення «Що нового» (керується app.js, розділ «ЩО НОВОГО») -->
+  <div id="newsBanner" role="status" aria-live="polite">
+    <div class="news-text">
+      <div class="news-title" id="newsTitle"></div>
+      <div class="news-body" id="newsBody"></div>
+    </div>
+    <button class="news-close" id="newsClose" type="button" aria-label="Закрити">✕</button>
+  </div>
   <div id="catBanner">
     <div class="cat-banner-label" data-i18n="cat_banner_label">Нова категорія</div>
     <div class="cat-banner-name" id="catBannerName"></div>

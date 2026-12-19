@@ -1194,7 +1194,7 @@ function updateSnow() {
 window.addEventListener('resize', () => { if (snowState.running) snowResize(); });
 document.addEventListener('visibilitychange', updateSnow);
 
-$('tglSnow').addEventListener('click', function() {
+$('tglSnow')?.addEventListener('click', function() {
   S.snow = !S.snow;
   this.classList.toggle('on', S.snow);
   updateSnow();
@@ -1448,10 +1448,11 @@ let newsTimer;
 
 function hideNews() {
   clearTimeout(newsTimer);
-  $('newsBanner').classList.remove('show');
+  $('newsBanner')?.classList.remove('show');
 }
 
 function maybeShowNews(tries) {
+  if (!$('newsBanner')) return;   // старий index.html без плашки — просто пропускаємо
   tries = tries || 0;
   let seen = '';
   try { seen = localStorage.getItem(NEWS_KEY) || ''; } catch {}
@@ -1479,8 +1480,8 @@ function maybeShowNews(tries) {
   }, 600);
 }
 
-$('newsClose').addEventListener('click', e => { e.stopPropagation(); hideNews(); });
-$('newsBanner').addEventListener('click', () => {
+$('newsClose')?.addEventListener('click', e => { e.stopPropagation(); hideNews(); });
+$('newsBanner')?.addEventListener('click', () => {
   hideNews();
   if (WHATS_NEW.screen) goScreen(WHATS_NEW.screen);
   if (WHATS_NEW.focusId) setTimeout(() => {
@@ -1503,7 +1504,7 @@ $('tglAnim').classList.toggle('on', S.anim);
 $('tglAutoBg').classList.toggle('on', S.autoBg);
 $('tglGlass').classList.toggle('on', S.glass);
 $('tglGold').classList.toggle('on', S.gold);
-$('tglSnow').classList.toggle('on', S.snow);
+$('tglSnow')?.classList.toggle('on', S.snow);
 applyGlass();
 updateSnow();
 
